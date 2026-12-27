@@ -21,12 +21,13 @@ from sklearn.metrics import classification_report, confusion_matrix
 from ozellik import OZELLIK_ADLARI, SUTUNLAR, ozellik_cikar, pencerele
 
 EN_AZ_KAYIT = 3
+SINIFLAR = ["durgun", "sallama", "yuruyus"]
 
 
-def veri_yukle(klasor):
+def veri_yukle(klasor, siniflar):
     defter = pd.read_csv(os.path.join(klasor, "kayit_defteri.csv"))
     defter = defter[defter["durum"] == "tamam"].sort_values("dosya")
-    etiketler = sorted(defter["sinif"].unique())
+    etiketler = sorted(siniflar)
     X, y, test_mi = [], [], []
     for k, etiket in enumerate(etiketler):
         dosyalar = list(defter.loc[defter["sinif"] == etiket, "dosya"])
@@ -46,9 +47,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--klasor", default="veri")
     ap.add_argument("--cikti", default="model")
+    ap.add_argument("--siniflar", nargs="+", default=SINIFLAR)
     a = ap.parse_args()
 
-    X, y, test_mi, etiketler = veri_yukle(a.klasor)
+    X, y, test_mi, etiketler = veri_yukle(a.klasor, a.siniflar)
     X_egitim, y_egitim, X_test, y_test = X[~test_mi], y[~test_mi], X[test_mi], y[test_mi]
     print(f"\n{len(X)} pencere, {X.shape[1]} özellik | eğitim: {len(X_egitim)}, test: {len(X_test)}\n")
 

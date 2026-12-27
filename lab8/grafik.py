@@ -23,11 +23,12 @@ def main():
     ap.add_argument("--sira", type=int, default=0)
     ap.add_argument("--bas", type=float, default=10, help="çizimin başladığı saniye")
     ap.add_argument("--cikti", default="olcum/grafik.png")
+    ap.add_argument("--siniflar", nargs="+", default=["durgun", "sallama", "yuruyus"])
     a = ap.parse_args()
 
     defter = pd.read_csv(os.path.join(a.klasor, "kayit_defteri.csv"))
     defter = defter[defter["durum"] == "tamam"].sort_values("dosya")
-    siniflar = sorted(defter["sinif"].unique())
+    siniflar = sorted(a.siniflar)
     plt.rcParams.update({"font.size": 9, "text.color": YAZI, "axes.labelcolor": IKINCIL,
                          "xtick.color": IKINCIL, "ytick.color": IKINCIL})
     sekil, eksen = plt.subplots(2, len(siniflar), figsize=(3 * len(siniflar), 5), sharex=True, sharey="row",

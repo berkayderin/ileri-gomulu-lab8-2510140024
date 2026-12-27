@@ -1,0 +1,31 @@
+durgun    eğitim: 2 kayıt, test: durgun/20261227_172139.csv
+sallama   eğitim: 2 kayıt, test: sallama/20261227_172356.csv
+yuruyus   eğitim: 2 kayıt, test: yuruyus/20261227_172316.csv
+
+531 pencere, 28 özellik | eğitim: 354, test: 177
+
+              precision    recall  f1-score   support
+
+      durgun       1.00      0.97      0.98        59
+     sallama       0.98      1.00      0.99        59
+     yuruyus       0.97      0.98      0.97        59
+
+    accuracy                           0.98       177
+   macro avg       0.98      0.98      0.98       177
+weighted avg       0.98      0.98      0.98       177
+
+Karışıklık matrisi (satır: gerçek, sütun: tahmin):
+         durgun  sallama  yuruyus
+durgun       57        0        2
+sallama       0       59        0
+yuruyus       0        1       58
+
+En önemli 5 özellik:
+  max_gz_dps       0.106
+  std_ax_g         0.104
+  std_gz_dps       0.087
+  min_gz_dps       0.071
+  max_ax_g         0.065
+
+ONNX doğrulama: aynı etiket oranı 1.0000, en büyük olasılık farkı 2.0e-07
+Kaydedildi: model/model.onnx (56 KB)
