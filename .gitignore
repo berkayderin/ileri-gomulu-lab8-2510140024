@@ -1,0 +1,7 @@
+# Benzeticiyle yapılan denemeler teslim edilmez
+lab8/deneme/
+
+# Python / macOS
+__pycache__/
+.venv/
+.DS_Store
