@@ -68,7 +68,7 @@ Model Raspberry Pi'de, benzetici kullanılmadan, MPU-6050'den gelen canlı veriy
 
 ## Bağlantılar
 
-Vize düzeneğiyle aynı. ESP32'de [vize firmware'i](https://github.com/berkayderin/vize-2510140024) değiştirilmeden çalışır. MPU-6050 (GY-521), direnç ve LED breadboard üzerindedir; ESP32 ve Raspberry Pi breadboard'un dışındadır.
+Vize düzeneğiyle aynı. ESP32'de [vize firmware'i](https://github.com/berkayderin/vize-2510140024) değiştirilmeden çalışır. MPU-6050 (GY-521), direnç ve LED breadboard üzerindedir; ESP32 ve Raspberry Pi breadboard'un dışındadır. ESP32 elektriğini Raspberry Pi'nin USB girişinden alır; veri yine UART kablolarından geçer.
 
 ![Lab 8 bağlantı çizimi](lab8/baglanti.png)
 
