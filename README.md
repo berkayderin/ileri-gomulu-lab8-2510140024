@@ -21,7 +21,9 @@ Gerçek sensör kayıtları henüz alınmadı; alındığında bu bölüme eklen
 
 ## Bağlantılar
 
-Vize düzeneğiyle aynı. ESP32'de [vize firmware'i](https://github.com/berkayderin/vize-2510140024) değiştirilmeden çalışır.
+Vize düzeneğiyle aynı. ESP32'de [vize firmware'i](https://github.com/berkayderin/vize-2510140024) değiştirilmeden çalışır. MPU-6050 (GY-521), direnç ve LED breadboard üzerindedir; ESP32 ve Raspberry Pi breadboard'un dışındadır.
+
+![Lab 8 bağlantı çizimi](lab8/baglanti.png)
 
 | ESP32-S3 | Nereye |
 |---|---|
@@ -29,8 +31,8 @@ Vize düzeneğiyle aynı. ESP32'de [vize firmware'i](https://github.com/berkayde
 | GPIO18 (RX) | Pi pin 8 (TXD) |
 | GND | Pi pin 6 (GND) |
 | GPIO4 | 330 Ω → LED → GND |
-| 3V3 / GND | sensör VCC / GND |
-| GPIO8 / GPIO9 | sensör SDA / SCL |
+| 3V3 / GND | MPU-6050 VCC / GND |
+| GPIO8 / GPIO9 | MPU-6050 SDA / SCL |
 
 ## Veri toplama planı
 
