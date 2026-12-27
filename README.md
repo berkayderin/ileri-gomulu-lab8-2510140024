@@ -51,7 +51,20 @@ Test turu değiştirildiğinde doğruluk 1. turda 0,87, 2. turda 1,00, 3. turda 
 
 ### Canlı çıkarım
 
-Raspberry Pi'de gerçek sensörle çalıştırıldığında buraya eklenecek.
+Model Raspberry Pi'de, benzetici kullanılmadan, MPU-6050'den gelen canlı veriyle 60 saniye çalıştırıldı (`lab8/olcum/canli.txt`). Yarım saniyede bir tahmin üretildi, toplam 118 çıkarım yapıldı. Tahminlerin sırası:
+
+| Süre (s) | Tahmin | Ortalama olasılık |
+|---|---|---|
+| 1–18 | `durgun` | 0,96 |
+| 18–25 | `yuruyus` | 0,92 |
+| 25–32 | `sallama` | 0,98 |
+| 32–38 | `durgun`, `yuruyus` ve `sallama` arasında değişti | 0,51–1,00 |
+| 38–60 | `durgun` | 1,00 |
+
+- `sallama` tahmin edildiğinde ESP32'deki LED yandı.
+- Çıkarım süresi: medyan 0,23 ms, p95 0,39 ms. İlk çıkarım 6,88 ms sürdü.
+- Hareket değişirken tahmin kısa süre kararsız kaldı. Olasılık eşiği ve çoğunluk oylaması Lab 9'da eklenecek.
+- Hareketlerin gerçek başlama ve bitiş anları kaydedilmediği için bu denemeden doğruluk hesaplanmadı.
 
 ## Bağlantılar
 
