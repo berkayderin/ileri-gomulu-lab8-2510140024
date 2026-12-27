@@ -5,7 +5,7 @@
 **Kartlar:** ESP32-S3-N16R8 (DevKitC-1 düzeni), Raspberry Pi 4 Model B, GY-521 sensör modülü  
 **Araçlar:** Raspberry Pi OS Lite 64-bit (Debian 13 trixie), Python 3, scikit-learn, ONNX Runtime  
 
-Lab 8'de bileğe takılan sensörden etiketli hareket verisi toplanır, bu veriyle bir Random Forest modeli eğitilir, model ONNX'e dönüştürülür ve Raspberry Pi'de canlı veriye uygulanır.
+Lab 8'de elde tutulan breadboard üzerindeki MPU-6050'den etiketli hareket verisi toplanır, bu veriyle bir Random Forest modeli eğitilir, model ONNX'e dönüştürülür ve Raspberry Pi'de canlı veriye uygulanır.
 
 | Görev | Dosya | Kayıt |
 |---|---|---|
@@ -38,14 +38,15 @@ Vize düzeneğiyle aynı. ESP32'de [vize firmware'i](https://github.com/berkayde
 
 | Sınıf | Hareket |
 |---|---|
-| `durgun` | kol rahat, hareketsiz |
-| `yuruyus` | yerinde yürüyüş, kol doğal salınır |
-| `sallama` | eli hızlıca sağa sola sallama |
-| `daire` | kolla havada daire çizme |
+| `durgun` | breadboard elde, hareketsiz |
+| `yuruyus` | yerinde yürüyüş, el de sallanır |
+| `sallama` | hızlıca sağa sola sallama (yaklaşık 10 cm) |
+| `daire` | havada yaklaşık 20 cm çapında daire çizme |
 
 - Kayıtlar 50 Hz ve 30 saniyedir. `topla.sh` her turda dört hareketten birer kayıt alır; böylece aynı sınıfın kayıtları art arda gelmez.
-- Sensör bütün kayıtlarda bileğe aynı yön ve aynı yerde takılır.
-- `veri_topla.py` her kaydı denetler: eksik örnek, donmuş sensör veya I²C hatası varsa kayıt silinmez, defterde `hatali` olarak işaretlenir ve eğitimde kullanılmaz.
+- MPU-6050 bütün kayıtlarda breadboard'da aynı yerdedir; breadboard aynı elle ve aynı yönde tutulur.
+- `veri_topla.py` her kaydı denetler: eksik örnek, donmuş sensör, I²C hatası veya sınıfına uymayan hareket gücü varsa kayıt silinmez, defterde `hatali` olarak işaretlenir ve eğitimde kullanılmaz.
+- Hareket gücü, 1 saniyelik pencerelerde ivmenin standart sapmasının ortancasıdır. Sınırlar: `durgun` en çok 0,06 g; `yuruyus` en az 0,10 g; `daire` en az 0,15 g; `sallama` en az 0,25 g. Bu denetim, 13 kayıtlık ilk denemede hareketler çok hafif olduğu ve model sınıfları ayıramadığı (test doğruluğu 0,25) için eklendi; o kayıtlar kullanılmadı.
 - Defterdeki `kirpilma_yuzde`, ölçüm aralığının (±2 g, ±250 °/s) sınırına dayanan örneklerin yüzdesidir.
 - Test ayrımı kayıt düzeyindedir: her sınıfın son geçerli kaydı yalnızca test için kullanılır.
 
@@ -76,7 +77,7 @@ python cikarim.py --model model/model.onnx --etiketler model/etiketler.json --te
 
 - `protokol.py`: Vize firmware'i ölçümleri ham değer yerine g ve °/s olarak gönderdiği için `imu_coz` ondalık sayı okur, birim çevirisi yapmaz.
 - `sim_esp32.py`: aynı biçimde gönderir, okuyan yokken veri biriktirmez; `daire` hareketi eklendi. Yalnızca kod denemesi içindir, `veri/` altında benzetici verisi yoktur.
-- `veri_topla.py`: kayıt denetimi ve kayıt defteri. `egit.py`: defteri okur, en önemli özellikleri ve ONNX karşılaştırmasını yazar.
+- `veri_topla.py`: kayıt ve hareket gücü denetimi, kayıt defteri. `egit.py`: defteri okur, en önemli özellikleri ve ONNX karşılaştırmasını yazar.
 - `ozellik.py` ve `cikarim.py` değiştirilmedi.
 
 ---

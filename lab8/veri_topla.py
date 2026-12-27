@@ -1,8 +1,8 @@
 """
 Etiketli veri toplama (Raspberry Pi). Final şablonundaki veri_topla.py temel alındı.
 
-Eklenenler: kaydı denetler (eksik örnek, donmuş sensör, I2C hatası) ve her kaydı
-veri/kayit_defteri.csv'ye işler. Sorunlu kayıt silinmez, durumu "hatali" yazılır;
+Eklenenler: kaydı denetler (eksik örnek, donmuş sensör, I2C hatası, hareketin çok hafif
+veya durgun kaydında çok hareketli olması) ve her kaydı veri/kayit_defteri.csv'ye işler. Sorunlu kayıt silinmez, durumu "hatali" yazılır;
 egit.py bu kayıtları kullanmaz.
 
 Kullanım:  python veri_topla.py --etiket durgun --kisi kisi1
@@ -13,12 +13,32 @@ import os
 import sys
 import time
 
+import numpy as np
 import serial
 
 from ozellik import ORNEKLEME_HZ, SUTUNLAR
 from protokol import coz, imu_coz
 
 DEFTER_SUTUNLARI = ["dosya", "sinif", "kisi", "tarih", "ornek", "kirpilma_yuzde", "durum", "not"]
+
+
+# 1 saniyelik pencerelerdeki ivme değişiminin ortancası (g) için sınırlar: (en az, en çok)
+GUC_SINIRI = {"durgun": (0.0, 0.06), "yuruyus": (0.10, None), "sallama": (0.25, None), "daire": (0.15, None)}
+
+
+def hareket_gucu(kayit) -> float:
+    ivme = np.array([a for _, a, _ in kayit]).reshape(-1, 3)
+    pencereler = [ivme[i:i + ORNEKLEME_HZ] for i in range(0, len(ivme) - ORNEKLEME_HZ + 1, ORNEKLEME_HZ)]
+    return float(np.median([np.linalg.norm(p.std(0)) for p in pencereler])) if pencereler else 0.0
+
+
+def guc_sorunu(etiket, guc):
+    en_az, en_cok = GUC_SINIRI.get(etiket, (0.0, None))
+    if guc < en_az:
+        return f"hareket cok hafif ({guc:.2f} g; en az {en_az:.2f})"
+    if en_cok is not None and guc > en_cok:
+        return f"cok hareketli ({guc:.2f} g; en cok {en_cok:.2f})"
+    return None
 
 
 def denetle(kayit, sure, i2c_hatasi):
@@ -86,11 +106,13 @@ def main():
         for t, ivme, donu in kayit:
             yaz.writerow([t] + [f"{v:.3f}" for v in ivme] + [f"{v:.2f}" for v in donu])
 
-    sorunlar, kirpilma = denetle(kayit, a.sure, i2c_hatasi), kirpilma_yuzdesi(kayit)
+    sorunlar, kirpilma, guc = denetle(kayit, a.sure, i2c_hatasi), kirpilma_yuzdesi(kayit), hareket_gucu(kayit)
+    if not sorunlar and guc_sorunu(a.etiket, guc):
+        sorunlar.append(guc_sorunu(a.etiket, guc))
     deftere_yaz(a.klasor, [dosya, a.etiket, a.kisi, time.strftime("%Y-%m-%d %H:%M:%S", zaman), len(kayit),
                            f"{kirpilma:.1f}", "hatali" if sorunlar else "tamam",
                            "; ".join(filter(None, [a.aciklama] + sorunlar))])
-    print(f"{len(kayit)} örnek, kırpılma %{kirpilma:.1f}: {dosya}")
+    print(f"{len(kayit)} örnek, hareket gücü {guc:.2f} g, kırpılma %{kirpilma:.1f}: {dosya}")
     if sorunlar:
         print("HATALI KAYIT:", "; ".join(sorunlar))
         sys.exit(2)

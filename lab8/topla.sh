@@ -9,10 +9,10 @@ SURE=${SURE:-30} PORT=${PORT:-/dev/serial0} KLASOR=${KLASOR:-veri}
 
 tarif() {
   case $1 in
-    durgun)  echo "kolunuz rahat, hareketsiz durun" ;;
-    yuruyus) echo "yerinizde yürüyün, kolunuz doğal salınsın" ;;
-    sallama) echo "elinizi hızlıca sağa sola sallayın" ;;
-    daire)   echo "kolunuzla havada daire çizin" ;;
+    durgun)  echo "breadboard elinizde, hiç kıpırdatmayın" ;;
+    yuruyus) echo "yerinizde yürüyün, dizlerinizi kaldırın, eliniz de sallansın" ;;
+    sallama) echo "hızlıca sağa sola sallayın (yaklaşık 10 cm, saniyede 2-3 kez)" ;;
+    daire)   echo "tabak büyüklüğünde (20 cm) daireler çizin, saniyede 1 tur" ;;
   esac
 }
 
@@ -24,7 +24,7 @@ for hareket in durgun yuruyus sallama daire; do
     kod=$?
     [ $kod -eq 0 ] && break
     [ $kod -eq 2 ] || exit $kod           # 2: hatalı kayıt, yeniden dene
-    echo "Kabloları kontrol edin, bu hareket yeniden kaydedilecek."
+    echo "Bu hareket yeniden kaydedilecek."
   done
 done
 echo; echo "Tur bitti. Geçerli kayıt sayısı:"
